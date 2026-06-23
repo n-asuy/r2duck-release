@@ -104,7 +104,10 @@ If the public release mirror has not been set up yet, ask the maintainer."
 # Already-installed check
 # ---------------------------------------------------------------------------
 maybe_skip_if_current() {
-  command_exists "$VERSION_BIN" || return
+  # `return 0`, not a bare `return`: the bare form would propagate
+  # command_exists's exit 1 and, under `set -e`, abort the whole installer
+  # whenever the binary is not yet present (i.e. every fresh install).
+  command_exists "$VERSION_BIN" || return 0
   # `r2duckd --version` prints e.g. "r2duckd 0.1.0". Strip the name + any 'v'.
   current_ver="$("$VERSION_BIN" --version 2>/dev/null | awk '{print $2}' || true)"
   current_ver="${current_ver#v}"
